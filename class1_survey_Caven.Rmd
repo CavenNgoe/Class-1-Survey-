@@ -1,0 +1,138 @@
+---
+title: "Class 1 survey"
+author: "Caven Ngoe"
+date: "2025-09-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r, chunk1}
+#Importing  class 1 survey data from our Github site
+#Save it as C1survey
+library(tidyverse)
+library(readr)
+c1survey <-
+ read_csv(
+   "https://github.com/kijohnson/Advanced-Data-Analysis/raw/refs/heads/main/Class%201%20Survey%20Fall%202025%202.csv"
+   )
+
+
+
+```
+
+```{r, chunk2}
+# Determine: a. the number of observations (i.e. the number of people who filled out the survey) and b. the number of variables in the dataframe.
+dim(c1survey)
+```
+#3. a. Rename the column variables to something shorter and that is descriptive of what the variable is about (for example like_dogs for the ‘Do you like dogs?’ question variable) and b. Display that they are renamed. 
+```{r, chunk3}
+c1survey <- c1survey %>%
+  rename_with(~ c(
+    "id", "like_cats", "like_dogs", "have_desert", "slogan", 
+    "fav_day", "larkORowl", "fav_food", "fav_drink", "fav_season", 
+    "fav_month", "hobby", "program", "specialization", 
+    "stat_software", "R_exp", "coding_comfort", "coding_length", 
+    "top_three", "public_health_interest", "fav_num", "bday", 
+    "bmonth", "country", "state", "city", "highest_educ_level"
+  ))
+
+```
+
+```{r}
+
+
+c1survey
+
+```
+#4. Write code to determine and display the number of factor, integer, numerical, and character variables there are in the C1survey dataset.
+```{r}
+sapply(c1survey, class) %>%
+  table()
+```
+#5. a. Using code, check the bday and bmonth variables for any unusual or missing values (hint: use table function). If you find any, b. describe what you will do with the unusual values in a comment before or immediately following the code that does it, and c. after you have cleaned up any unusual values, find the median bday and month. *Note: please make sure that your bday and month variables are numeric before doing statistics
+```{r} 
+#checking for missing or unusual birthday or birth month values
+table(c1survey$bday, useNA = "ifany")
+table(c1survey$bmonth, useNA = "ifany")
+```
+
+
+```{r} 
+# i checked my variable and is character, so i need to convert it to numeric to easily take out unsual and missing values
+c1survey$bday <- as.numeric(c1survey$bday)
+c1survey$bmonth <- as.numeric(c1survey$bmonth)
+```
+
+
+```{r}
+#removing any birthday values not between 1-31 and also any month outside of 1-12
+c1survey$bday[!(c1survey$bday %in% 1:31)] <- NA
+c1survey$bmonth[!(c1survey$bmonth %in% 1:12)] <- NA
+```
+
+```{r}
+table(c1survey$bday, useNA = "ifany")
+table(c1survey$bmonth, useNA = "ifany")
+```
+```{r}
+#5C: median birthday and median birth month
+median_day <- median(c1survey$bday, na.rm = TRUE)
+median_month <- median(c1survey$bmonth, na.rm = TRUE)
+
+median_day
+median_month
+```
+#6. a. Create a new variable called bseason that gives the season according to Northern Meteorological season in which respondents were born (winter = 12/1 to 2/29, spring = 3/1 to 5/31, summer = 6/1 to 8/31, fall = 9/1 to 11/30). b. Using the table function, print a table of Seasons in the columns and bmonths in the rows that allows you to check that the coding is correct c. Sum the columns using the addmargins function to answer the question of how many classmates were born in each season? Include your answer in the code.
+
+```{r}
+# 6a: new variable on northern meteorological season
+c1survey <- c1survey %>%
+  mutate(
+    bseason = if_else(bmonth %in% c(12, 1, 2), "Winter",
+               if_else(bmonth %in% c(3, 4, 5), "Spring",
+               if_else(bmonth %in% c(6, 7, 8), "Summer",
+               if_else(bmonth %in% c(9, 10, 11), "Fall", NA_character_))))
+  )
+
+```
+
+```{r}
+#6b: table of seasons
+table(c1survey$bmonth, c1survey$bseason, useNA = "always")
+
+
+```
+```{r}
+#6b: checking coding
+season_table <- table(c1survey$bmonth, c1survey$bseason, useNA = "always")
+season_table
+```
+```{r}
+#6c: summing columns using addmargin function
+addmargins(season_table, 2)
+```
+#7. Pick your favorite variable or variables to analyze, come up with a question you want to answer with that variable or variables, generate the code, and provide an answer to your question. Describe what you did using comments (i.e. #’s).
+
+```{r}
+#7: I will pick people who like cats and dogs. I think there might be an association the two groups. 
+#people who like cats also like dogs
+
+#I want to generate a frequency table
+cat_dog_table <- table(c1survey$like_cats, c1survey$like_dogs)
+cat_dog_table
+```
+
+
+```{r}
+#7: I wil now run a chi square to check for association
+chisq.test(c1survey$like_cats, c1survey$like_dogs)
+
+#the chi square shows that there is not statistical significant association between those who like cats and those who like dogs (chi square = 9.18, p = 0.057)
+```
+
+
+
